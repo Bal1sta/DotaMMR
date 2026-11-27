@@ -1,7 +1,9 @@
 name: Build Windows release
 on:
   push:
+    branches: [main]
     tags: ['v[0-9]*']
+    paths: ['release-version.txt']
   workflow_dispatch:
     inputs:
       version:
@@ -28,17 +30,20 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
           MANUAL_VERSION: ${{ inputs.version }}
         run: |
-          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:RELEASE_TAG -replace '^v', '' } else { $env:MANUAL_VERSION }
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:RELEASE_TAG -replace '^v', '' } elseif ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') { $env:MANUAL_VERSION } else { (Get-Content release-version.txt -Raw).Trim() }
+          $env:MMR_RELEASE_VERSION = $version
+          Add-Content -Path $env:GITHUB_ENV -Value "MMR_RELEASE_VERSION=$version"
           ./scripts/package.ps1 -Version $version
       - uses: actions/upload-artifact@v4
         with:
           name: DotaMMR-Windows-x64
           path: artifacts/releases/*
       - name: Publish GitHub release
-        if: github.ref_type == 'tag'
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
           $files = (Get-ChildItem -LiteralPath artifacts/releases -File).FullName
-          gh release create $env:GITHUB_REF_NAME @files --verify-tag --generate-notes --title "Dota MMR $env:GITHUB_REF_NAME"
+          gh release create "v$env:MMR_RELEASE_VERSION" @files --target $env:GITHUB_SHA --generate-notes --title "Dota MMR v$env:MMR_RELEASE_VERSION"
+
