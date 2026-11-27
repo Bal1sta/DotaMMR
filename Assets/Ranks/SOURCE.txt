@@ -1,0 +1,4 @@
+Rank medal images: https://github.com/odota/web/tree/master/public/assets/images/dota2/rank_icons
+Downloaded from raw.githubusercontent.com/odota/web/master/public/assets/images/dota2/rank_icons/ on 2026-11-28.
+Dota 2 artwork belongs to Valve Corporation. OpenDota repository is the distribution source.
+Stars are drawn as vector shapes by RankBadge.cs for each of the five sub-ranks.

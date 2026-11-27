@@ -1,0 +1,73 @@
+<Window x:Class="DotaMMR.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:DotaMMR" Style="{StaticResource {x:Type Window}}" Title="Dota MMR • История рейтинга" Width="1180" Height="850" MinWidth="940" MinHeight="700" WindowStartupLocation="CenterScreen">
+ <Grid Margin="24">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Margin="0,0,0,20">
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"><Button Content="Экспорт" ToolTip="Сохранить резервную копию истории" Click="Export_Click" Background="#243240"/><Button Content="Импорт" ToolTip="Восстановить историю из резервной копии" Click="Import_Click" Background="#243240"/><Button x:Name="AddButton" Content="+ Записать MMR" Click="Add_Click" ToolTip="Записать рейтинг после игры (Ctrl+N)" Background="#247958" Margin="4,0,0,0"/></StackPanel>
+   <StackPanel><TextBlock Text="DOTA / MMR TRACKER" Foreground="#6DDBAE" FontSize="12" FontWeight="Bold"/><TextBlock x:Name="PageTitle" Text="Твой рейтинг. Твой прогресс." FontSize="27" FontWeight="SemiBold" Margin="0,5,0,3"/><TextBlock x:Name="PageSubtitle" Text="Запиши рейтинг после матча — остальное посчитаем." Foreground="#8FA3B7"/></StackPanel>
+  </DockPanel>
+  <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,20">
+   <Button x:Name="OverviewTab" Content="Обзор" Tag="0" Click="Tab_Click" Background="#247958" Padding="22,11"/>
+   <Button x:Name="HistoryTab" Content="История" Tag="3" Click="Tab_Click" Background="#17212C" Padding="22,11"/>
+   <Button x:Name="CalendarTab" Content="Календарь" Tag="1" Click="Tab_Click" Background="#17212C" Padding="22,11"/>
+   <Button x:Name="StatisticsTab" Content="Статистика" Tag="2" Click="Tab_Click" Background="#17212C" Padding="22,11"/>
+  </StackPanel>
+  <Grid Grid.Row="2">
+   <Grid x:Name="OverviewPanel">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="160"/></Grid.RowDefinitions>
+  <UniformGrid Grid.Row="0" Columns="4" Margin="0,0,-12,20">
+   <Border Style="{StaticResource Card}" BorderBrush="#345449">
+    <StackPanel>
+     <TextBlock Text="ТЕКУЩИЙ MMR" Foreground="#8FA3B7" FontSize="11"/>
+     <Grid Margin="0,8,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="80"/></Grid.ColumnDefinitions>
+      <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+       <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left"><TextBlock x:Name="CurrentText" FontSize="36" FontWeight="SemiBold"/></Viewbox>
+       <TextBlock x:Name="PeakText" Foreground="#8FA3B7" FontSize="12" TextWrapping="Wrap" Margin="0,5,0,0"/>
+      </StackPanel>
+      <StackPanel Grid.Column="1" HorizontalAlignment="Stretch">
+       <local:RankBadge x:Name="CurrentRankBadge" Width="60" Height="60" HorizontalAlignment="Center" Visibility="Collapsed"/>
+       <TextBlock x:Name="RankText" Foreground="#E8C987" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" Margin="0,3,0,0"/>
+      </StackPanel>
+     </Grid>
+     <ProgressBar x:Name="RankProgress" Height="4" Minimum="0" Maximum="100" Foreground="#6DDBAE" Background="#2A3A46" Margin="0,10,0,0" Visibility="Collapsed">
+      <ProgressBar.Template><ControlTemplate TargetType="ProgressBar"><Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="2" ClipToBounds="True"><Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" HorizontalAlignment="Left" CornerRadius="2"/></Border></ControlTemplate></ProgressBar.Template>
+     </ProgressBar>
+     <TextBlock x:Name="NextRankText" Foreground="#A6B8C8" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
+    </StackPanel>
+   </Border>
+   <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="ИЗМЕНЕНИЕ ЗА ПЕРИОД" Foreground="#8FA3B7" FontSize="11"/><TextBlock x:Name="DeltaText" FontSize="34" FontWeight="SemiBold"/><TextBlock x:Name="GainLossText" Foreground="#8FA3B7"/></StackPanel></Border>
+   <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="ПОБЕДЫ / МАТЧИ" Foreground="#8FA3B7" FontSize="11"/><TextBlock x:Name="WinText" FontSize="34" FontWeight="SemiBold"/><TextBlock x:Name="GamesText" Foreground="#8FA3B7"/></StackPanel></Border>
+   <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="ТЕКУЩАЯ СЕРИЯ" Foreground="#8FA3B7" FontSize="11"/><TextBlock x:Name="StreakText" FontSize="27" FontWeight="SemiBold" Margin="0,5,0,6"/><TextBlock x:Name="BestText" Foreground="#8FA3B7"/></StackPanel></Border>
+  </UniformGrid>
+  <DockPanel Grid.Row="1" Margin="0,0,0,12"><ComboBox DockPanel.Dock="Right" x:Name="PeriodBox" SelectionChanged="Period_Changed" SelectedIndex="0"><ComboBoxItem Content="Всё время"/><ComboBoxItem Content="Сегодня"/><ComboBoxItem Content="7 дней"/><ComboBoxItem Content="30 дней"/></ComboBox><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="Динамика рейтинга" FontSize="18" FontWeight="SemiBold"/><TextBlock x:Name="BaselineText" Margin="16,4,0,0" Foreground="#8FA3B7"/></StackPanel></DockPanel>
+  <Border Grid.Row="2" Background="{StaticResource Surface}" CornerRadius="12" Padding="12"><Canvas x:Name="Chart" SizeChanged="Chart_Resized" ClipToBounds="True"/></Border>
+   </Grid>
+   <ContentControl x:Name="FullHistoryHost" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+   <Grid x:Name="HistoryPanel">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+  <Grid Grid.Row="0" Margin="0,0,0,14">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <DockPanel Margin="0,0,0,12">
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button x:Name="UndoButton" Content="↶ Отменить" Click="Undo_Click" Background="#243240" IsEnabled="False"/><Button x:Name="EditButton" Content="Изменить" Click="Edit_Click" Background="#243240" IsEnabled="False"/><Button x:Name="DeleteButton" Content="Удалить" Click="Delete_Click" Background="#3D2B34" IsEnabled="False" Margin="0"/></StackPanel>
+    <StackPanel VerticalAlignment="Center"><TextBlock Text="Все матчи" FontSize="18" FontWeight="SemiBold"/><TextBlock x:Name="HistoryCountText" Foreground="#8FA3B7" FontSize="12" Margin="0,3,0,0"/></StackPanel>
+   </DockPanel>
+   <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <Grid Margin="0,0,12,0"><TextBox x:Name="HistorySearch" TextChanged="HistorySearch_Changed" ToolTip="Поиск по заметке, рейтингу, рангу и дате (Ctrl+F)" Padding="12,9"/><TextBlock Text="Поиск по заметке, рангу, MMR…" Foreground="#8FA3B7" Margin="13,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=HistorySearch}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></Grid>
+    <ComboBox Grid.Column="1" x:Name="HistoryResultBox" SelectedIndex="0" SelectionChanged="HistoryFilter_Changed" Margin="0,0,12,0"><ComboBoxItem Content="Все результаты"/><ComboBoxItem Content="Победы"/><ComboBoxItem Content="Поражения"/><ComboBoxItem Content="Без изменения"/></ComboBox>
+    <ComboBox Grid.Column="2" x:Name="HistoryPeriodBox" SelectedIndex="{Binding SelectedIndex, ElementName=PeriodBox, Mode=TwoWay}"><ComboBoxItem Content="Всё время"/><ComboBoxItem Content="Сегодня"/><ComboBoxItem Content="7 дней"/><ComboBoxItem Content="30 дней"/></ComboBox>
+   </Grid>
+  </Grid>
+  <DataGrid Grid.Row="1" x:Name="History" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" SelectionUnit="FullRow" CanUserReorderColumns="False" SelectionMode="Single" Background="#17212C" Foreground="#EAF0F5" RowBackground="#17212C" AlternatingRowBackground="#1C2834" BorderThickness="0" GridLinesVisibility="None" HeadersVisibility="Column" RowHeight="42" ColumnHeaderHeight="34" FontSize="14" MouseDoubleClick="History_DoubleClick" SelectionChanged="History_SelectionChanged">
+   <DataGrid.Columns><DataGridTextColumn Header="Дата" Binding="{Binding DateLabel}" Width="170"/><DataGridTextColumn Header="MMR" Binding="{Binding Mmr}" Width="100"/><DataGridTemplateColumn Header="Ранг" Width="174"><DataGridTemplateColumn.CellTemplate><DataTemplate><StackPanel Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{Binding Rank.Label}"><local:RankBadge Rank="{Binding Rank}" Width="36" Height="36" Margin="0,-5,8,-5"/><TextBlock Text="{Binding RankLabel}" VerticalAlignment="Center" FontSize="12"/></StackPanel></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn><DataGridTemplateColumn Header="Изменение" Width="110"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding DeltaLabel}" Foreground="{Binding ChangeColor}" FontWeight="SemiBold"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn><DataGridTemplateColumn Header="Результат" Width="120"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Result}" Foreground="{Binding ChangeColor}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn><DataGridTextColumn Header="Заметка" Binding="{Binding Note}" Width="*"/></DataGrid.Columns>
+  </DataGrid><StackPanel Grid.Row="1" x:Name="HistoryEmpty" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False"><TextBlock x:Name="HistoryEmptyTitle" Text="Пока нет матчей" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center"/><TextBlock x:Name="HistoryEmptyNote" Foreground="#8FA3B7" Margin="0,10,0,0" Text="Запиши рейтинг после первой игры." TextAlignment="Center"/></StackPanel>
+   </Grid>
+   </ContentControl>
+   <ContentControl x:Name="AnalyticsHost" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+  </Grid>
+  <DockPanel Grid.Row="3" Margin="0,14,0,0"><TextBlock DockPanel.Dock="Right" Text="Ctrl+N · новая игра     Ctrl+Z · отмена" Foreground="#71899D" FontSize="11"/><TextBlock x:Name="StatusText" Foreground="#8FA3B7" FontSize="11" TextWrapping="Wrap"/></DockPanel>
+ </Grid>
+</Window>
+
+
+
+

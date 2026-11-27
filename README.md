@@ -66,4 +66,3 @@ Workflow проверит расчёты и хранение данных, со�
 ## Изображения
 
 Dota 2 и изображения медалей принадлежат Valve. Источник — [репозиторий OpenDota](https://github.com/odota/web/tree/master/public/assets/images/dota2/rank_icons). Это неофициальное приложение. См. THIRD_PARTY_NOTICES.md.
-

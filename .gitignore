@@ -1,0 +1,17 @@
+bin/
+obj/
+App/
+artifacts/
+.vs/
+*.user
+*.suo
+data.json*
+storage-test/
+before-import-*.json
+*.lnk
+*.pdb
+
+/Assets/mmr-preview.png
+/Assets/mmr.ico
+/Assets/mmr-v2.png
+/Assets/Ranks/rank_star_*.png
